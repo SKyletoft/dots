@@ -554,7 +554,6 @@ local function decide(s, kind, prompt)
 		session = s.session,
 		name = "fm-decide/" .. kind,
 		system = DECISION_SYSTEM[kind] or DECISION_SYSTEM.generic,
-		tools = {},
 		model_spec = spec,
 	})
 	if not sess then
@@ -1921,7 +1920,20 @@ local function spawn_loop(key, s)
 	entry.cancelled = false
 	s.entry = entry
 	entry.task = maki.async.spawn(function()
-		loop_main(key, s)
+		local ok, err = xpcall(function()
+			loop_main(key, s)
+		end, debug.traceback)
+		if not ok and not entry.cancelled and s.state and s.state.running then
+			local reported, report_err = pcall(
+				escalate,
+				s,
+				"runtime",
+				"background loop crashed: " .. tostring(err)
+			)
+			if not reported then
+				maki.log.error("[formal-methods] failed to report crash: " .. tostring(report_err))
+			end
+		end
 		if loops[key] == entry then
 			loops[key] = nil
 		end
