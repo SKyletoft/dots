@@ -8,7 +8,9 @@ set -u
 session=main
 
 new_tab() {
-	zellij --session "$session" action new-tab --cwd "$PWD" 2>/dev/null
+	# --no-focus: create the tab without stealing focus in whatever client
+	# last typed.  The client we attach below lands on the new tab itself.
+	zellij --session "$session" action new-tab --no-focus --cwd "$PWD" 2>/dev/null
 }
 
 first_tab_id() {

@@ -447,12 +447,6 @@ rustflags = ["-C", "link-arg=-fuse-ld=${pkgs.mold}/bin/mold", "-C", "target-cpu=
 		".local/share/applications/dissent.desktop".source           = ./dissent.desktop;
 
 		# Emacs
-		".config/emacs/configs/node-path.el".text = ''
-;; -*- lexical-binding: t -*-
-
-(setq copilot-node-executable "${emacsPin.nodejs}/bin/node")
-(provide 'node-path)
-'';
 		".config/emacs/configs/dictionary-path.el".text = ''
 ;; -*- lexical-binding: t -*-
 
