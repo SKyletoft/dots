@@ -7,13 +7,9 @@
 		};
 		nixGL.url = "github:nix-community/nixGL";
 		wm.url = "path:../packages/wm";
-		strata = {
-			url = "path:../packages/strata";
-			inputs.nixpkgs.follows = "nixpkgs";
-		};
 	};
 
-	outputs = { self, nixpkgs, nixos-hardware, nixGL, wm, strata }@args: {
+	outputs = { self, nixpkgs, nixos-hardware, nixGL, wm }@args: {
 		nixosConfigurations = {
 
 			medusa = nixpkgs.lib.nixosSystem rec {
