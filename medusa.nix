@@ -132,7 +132,7 @@ in {
 	};
 
 	environment = {
-		systemPackages = with pkgs; [ nvtopPackages.amd ];
+		systemPackages = with pkgs; [ nvtop ];
 		sessionVariables.XCURSOR_THEME = "severa_cursors_linux_expanded";
 	};
 
