@@ -297,6 +297,7 @@ in {
 	] else []);
 
 	programs = {
+		xwayland.enable = false;
 		git = {
 			enable = true;
 			lfs.enable = true;
