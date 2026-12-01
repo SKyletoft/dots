@@ -407,6 +407,17 @@ in {
 			"swaylock/config".source          = ./swaylock;
 			"fourmolu.yaml".source            = ./fourmolu.yaml;
 
+			"emacs".source =
+				config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/emacs";
+			"quickshell".source =
+				config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/quickshell";
+			"hypr/hyprland.lua".source =
+				config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/hyprland.lua";
+			"zellij/config.kdl".source =
+				config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/zellij.kdl";
+			"illogical-impulse/config.json".source =
+				config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/illogical-impulse.json";
+
 			"maki/init.lua".source =
 				config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/maki.lua";
 			"maki/lua/fm".source =
@@ -431,12 +442,12 @@ linker = "${pkgs.clang}/bin/clang"
 rustflags = ["-C", "link-arg=-fuse-ld=${pkgs.mold}/bin/mold", "-C", "target-cpu=native"]
 '';
 
-		# Treesitter grammars
-		".config/emacs/tree-sitter/libtree-sitter-roc.so".source =
+		# Treesitter grammars (installed into the out-of-store emacs tree)
+		"dots/emacs/tree-sitter/libtree-sitter-roc.so".source =
 			"${inputs.roc-ts.packages.${system}.default}/parser";
-		".config/emacs/tree-sitter/libtree-sitter-swift.so".source =
+		"dots/emacs/tree-sitter/libtree-sitter-swift.so".source =
 			"${inputs.swift-ts.defaultPackage.${system}}/parser";
-		".config/emacs/tree-sitter/libtree-sitter-ispc.so".source =
+		"dots/emacs/tree-sitter/libtree-sitter-ispc.so".source =
 			"${ispcGrammar}/parser";
 
 		# Extra desktop files
@@ -447,7 +458,7 @@ rustflags = ["-C", "link-arg=-fuse-ld=${pkgs.mold}/bin/mold", "-C", "target-cpu=
 		".local/share/applications/dissent.desktop".source           = ./dissent.desktop;
 
 		# Emacs
-		".config/emacs/configs/dictionary-path.el".text = ''
+		"dots/emacs/configs/dictionary-path.el".text = ''
 ;; -*- lexical-binding: t -*-
 
 (setq ispell-program-name "${emacsPin.hunspell}/bin/hunspell")
