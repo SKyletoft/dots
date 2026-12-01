@@ -45,6 +45,8 @@
 (defvaralias 'typst-ts-indent-offset                      'evil-shift-width)
 (defvaralias 'ispc-ts-mode-indent-offset                  'evil-shift-width)
 (defvaralias 'lua-ts-mode-indent-offset                   'evil-shift-width)
+(defvaralias 'prolog-indent-width                         'evil-shift-width)
+(defvaralias 'prolog-paren-indent                         'evil-shift-width)
 
 (defadvice align-regexp (around smart-tabs activate)
   "Disables tab characters in alignment."
@@ -75,6 +77,9 @@
             (when (and (stringp buffer-file-name)
                        (string-match "\\.go\\'" buffer-file-name))
               (go-ts-mode))
+            (when (and (stringp buffer-file-name)
+                       (string-match "\\.pro\\'" buffer-file-name))
+              (prolog-mode))
             (when (and (stringp buffer-file-name)
                        (string-match "\\.art\\'" buffer-file-name))
               (set-indents 8 8 t)
@@ -660,6 +665,20 @@
                            (lsp)
                            (set-indents 8 2 nil)
                            (editorconfig-apply))))
+
+(use-package emacs
+  :config
+  (lsp-register-client
+    (make-lsp-client
+    :new-connection (lsp-stdio-connection '("prolog-lsp" "stdio"))
+    :major-modes '(prolog-mode)
+    :priority 1
+    :multi-root t
+    :server-id 'prolog-ls))
+  :hook (prolog-mode . (lambda ()
+                         (lsp)
+                         (set-indents 8 8 t)
+                         (editorconfig-apply))))
 
 (defvar-keymap apl-keymap
   "§" "⋄"
