@@ -116,19 +116,19 @@ in {
 		#		--env=VISION=off                       \
 		#	'';
 		# };
-		inkling-2-mini-strata = strata-service {
-			name = "inkling-2-mini";
-			port = 8081;
-			image = "ghcr.io/niko1221/strata:0.2.23-rocm-gfx110x";
-			env = ''
-				--env=FAMILY=inkling-2-mini            \
-				--env=MODEL=UD-IQ3_XXS                 \
-				--env=DRAFTING=dflash2                 \
-				--env=CONTEXT=256k                     \
-				--env=STRATA_SET=vram_reserve_mib=4096 \
-				--env=VISION=off                       \
-			'';
-		};
+		# inkling-2-mini-strata = strata-service {
+		#	name = "inkling-2-mini";
+		#	port = 8081;
+		#	image = "ghcr.io/niko1221/strata:0.2.22-rocm-gfx110x";
+		#	env = ''
+		#		--env=FAMILY=inkling-2-mini            \
+		#		--env=MODEL=UD-IQ3_XXS                 \
+		#		--env=DRAFTING=dflash2                 \
+		#		--env=CONTEXT=256k                     \
+		#		--env=STRATA_SET=vram_reserve_mib=4096 \
+		#		--env=VISION=off                       \
+		#	'';
+		# };
 	};
 
 	environment = {
