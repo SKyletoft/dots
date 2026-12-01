@@ -250,7 +250,6 @@ in {
 					flycheck # Todo: Replace flycheck-elsa with lsp when supported
 					flycheck-elsa
 					racket-mode
-					xonsh-mode
 					wgsl-mode
 					glsl-mode
 					bnfc
@@ -399,10 +398,8 @@ in {
 			"https" = [ "firefox.desktop" ];
 		};
 		configFile = {
-			"alacritty/alacritty.toml".source = ./alacritty.toml;
 			"ghostty/config".source           = ./ghostty;
 			"rustfmt/rustfmt.toml".source     = ./rustfmt.toml;
-			"kitty/kitty.conf".source         = ./kitty.conf;
 			"hypr/hyprpaper.conf".source      = ./hyprpaper.conf;
 			"swaylock/config".source          = ./swaylock;
 			"fourmolu.yaml".source            = ./fourmolu.yaml;
@@ -434,7 +431,6 @@ in {
 		".clang-format".source         = ./clang-format;
 		".compile_commands.txt".source = ./clangd_config;
 		".ghci".source                 = ./ghci;
-		".xonshrc".source              = ./xonshrc;
 		".vimrc".source                = ./vimrc;
 		".cargo/config.toml".text      =
 ''[target.x86_64-unknown-linux-gnu]
