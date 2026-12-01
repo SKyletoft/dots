@@ -1,5 +1,0 @@
-[Desktop Entry]
-Name=Easter Island TD
-Exec=WINIT_UNIX_BACKEND=x11 ruffle_desktop ~/games/easterislandtd.swf
-Terminal=false
-Type=Application

@@ -448,10 +448,7 @@ rustflags = ["-C", "link-arg=-fuse-ld=${pkgs.mold}/bin/mold", "-C", "target-cpu=
 
 		# Extra desktop files
 		".local/share/applications/signal-background.desktop".source = ./signal-background.desktop;
-		".local/share/applications/easterislandtd.desktop".source    = ./easterislandtd.desktop;
 		".local/share/applications/emacs.desktop".source             = ./emacsclient.desktop;
-		".local/share/applications/discord.desktop".source           = ./discord.desktop;
-		".local/share/applications/dissent.desktop".source           = ./dissent.desktop;
 
 		# Emacs
 		"dots/emacs/configs/dictionary-path.el".text = ''

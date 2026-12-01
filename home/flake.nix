@@ -17,8 +17,6 @@
 			url = "github:nix-community/home-manager";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
-		upwards.url = "github:SKyletoft/upwards";
-		revpath.url = "github:SKyletoft/revpath";
 		lsp-booster.url = "github:SKyletoft/lsp-booster-flake";
 		roc-ts.url = "github:faldor20/tree-sitter-roc";
 		swift-ts.url = "github:SKyletoft/tree-sitter-swift-flake";
