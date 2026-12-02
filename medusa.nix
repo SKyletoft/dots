@@ -122,7 +122,7 @@ in {
 			image = "ghcr.io/niko1221/strata:0.2.24-rocm-gfx110x";
 			env = ''
 				--env=FAMILY=inkling-2-mini            \
-				--env=MODEL=SQ-15                      \
+				--env=MODEL=SQ-20                      \
 				--env=DRAFTING=dflash2                 \
 				--env=CONTEXT=256k                     \
 				--env=STRATA_SET=vram_reserve_mib=4096 \
