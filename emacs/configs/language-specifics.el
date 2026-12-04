@@ -462,7 +462,9 @@
 
 (use-package pdf-tools
   :defer t
-  :hook (pdf-view-mode . (lambda () (auto-revert-mode)))
+  :hook (pdf-view-mode . (lambda ()
+                           (auto-revert-mode)
+                           (buffer-face-set '(:background "#2e2e2e"))))
   :init
   (pdf-tools-install))
 
