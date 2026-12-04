@@ -231,6 +231,7 @@
   (lang-with-lsp typst-ts-mode-map)
   (lang-with-lsp lua-ts-mode-map)
   (lang-with-lsp elixir-ts-mode-map)
+  (lang-with-lsp prolog-mode-map)
 
   (evil-define-key 'normal markdown-mode-map
     (kbd "SPC n") 'ispell-word
