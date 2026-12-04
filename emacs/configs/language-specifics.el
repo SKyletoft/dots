@@ -668,6 +668,14 @@
 
 (use-package emacs
   :config
+  (setq sql-use-indent-support nil)
+  :hook (sql-mode . (lambda ()
+                      (lsp)
+                      (set-indents 8 8 t)
+                      (editorconfig-apply))))
+
+(use-package emacs
+  :config
   (lsp-register-client
     (make-lsp-client
     :new-connection (lsp-stdio-connection '("prolog-lsp" "stdio"))
