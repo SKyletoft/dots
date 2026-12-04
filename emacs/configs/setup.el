@@ -136,7 +136,12 @@
   (setq tramp-remote-path (append tramp-remote-path
                                   '(tramp-own-remote-path))))
 
-(use-package magit)
+(use-package magit
+  :config
+  ; Restore old magit behaviour
+  (with-eval-after-load 'magit-pull
+    (transient-replace-suffix 'magit-pull "-r"
+      '("-r" "Rebase local commits" "--rebase"))))
 (use-package forge
   :after magit evil
   :hook
