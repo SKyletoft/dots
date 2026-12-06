@@ -37,6 +37,26 @@ let
 		};
 	};
 
+	# Pinned as ts-grammars are unstable and haskell-ts-mode is unmaintained.
+	haskellGrammar = (pkgs.tree-sitter.buildGrammar {
+		language = "haskell";
+		version  = "0.23.2";
+		src = pkgs.fetchFromGitHub {
+			owner = "tree-sitter";
+			repo  = "tree-sitter-haskell";
+			rev   = "9b943b316db3cafc80c6d943a758d1f31fcbb772";
+			hash  = "sha256-KDYpPxujAIwPZavMiyqLnxcLtgSQwYJ3Tw63Js5zB6Q=";
+		};
+	}).overrideAttrs (_: { name = "tree-sitter-haskell"; });
+
+	haskell-ts-mode = (emacsPin.emacsPackages.haskell-ts-mode).overrideAttrs (_: {
+		version = "1.3.5";
+		src = pkgs.fetchurl {
+			url    = "https://elpa.nongnu.org/nongnu/haskell-ts-mode-1.3.5.tar";
+			sha256 = "19cy20wh2al1akgyx24jkks1hmfrhdrbw4h7a9g1nxsn7bw88lqy";
+		};
+	});
+
 	gui = homeConfig.enableHyprland;
 in {
 	home = {
@@ -199,7 +219,10 @@ in {
 			};
 			extraPackages =
 				epkgs: (with emacsPin.emacsPackages; [
-					(epkgs.treesit-grammars.with-grammars (p: builtins.attrValues (builtins.removeAttrs p [ "tree-sitter-cuda" ])))
+					(epkgs.treesit-grammars.with-grammars (p:
+						builtins.attrValues (builtins.removeAttrs
+							(p // { tree-sitter-haskell = haskellGrammar; })
+							[ "tree-sitter-cuda" ])))
 					evil-textobj-tree-sitter
 
 					emacsPin.python313Packages.python
