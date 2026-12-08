@@ -129,6 +129,7 @@
                                                 ".pdf"))))
 
 (defun haskell-hook-fn ()
+  (add-hook 'before-save-hook 'not-eq-fix 90 't)
   (try-direnv-update-environment)
   (set-indents 8 2 nil)
   (setq-local lsp-idle-delay 0.6
@@ -161,13 +162,11 @@
 (use-package haskell-mode
   :defer t
   :hook
-  (haskell-mode . not-eq-fix)
   (haskell-mode . haskell-hook-fn))
 (use-package haskell-ts-mode
   :defer t
   :mode ("\\.hs\\'" . haskell-ts-mode)
   :hook
-  (haskell-ts-mode . not-eq-fix)
   (haskell-ts-mode . haskell-hook-fn))
 
 (defun toggle-hole ()
