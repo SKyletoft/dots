@@ -249,14 +249,12 @@ in {
 					lsp-mode
 					lsp-ui
 					lsp-treemacs
-					dape
 
 					lsp-java
 					nix-ts-mode
 					haskell-ts-mode
 					agda2-mode
 					idris-mode
-					merlin
 					tuareg
 					ocamlformat
 					erlang
@@ -264,22 +262,17 @@ in {
 					elsa
 					flycheck # Todo: Replace flycheck-elsa with lsp when supported
 					flycheck-elsa
-					racket-mode
 					wgsl-mode
 					glsl-mode
-					bnfc
 					futhark-mode
 					kotlin-mode
 					pest-mode
-					typescript-mode
-					ein
 					dyalog-mode
 					roc-ts-mode
 					typst-ts-mode
 					swift-ts-mode
 					qml-mode
 					ponylang-mode
-					ispc-mode
 				]);
 		};
 
