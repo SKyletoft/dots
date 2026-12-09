@@ -425,10 +425,7 @@ in {
 
 			"maki/init.lua".source =
 				config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/maki.lua";
-			"maki/lua/fm".source =
-				config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/maki/fm";
-			"maki/plugin.toml".source =
-				config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/maki/fm/plugin.toml";
+
 		};
 	};
 
