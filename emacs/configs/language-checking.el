@@ -2,9 +2,6 @@
 
 (provide 'language-checking)
 
-;; ChatGPT's suggestion to disable eglot
-(setq eglot-auto-display-help-buffer nil)
-
 (use-package lsp-mode
   :commands lsp
   :custom
@@ -35,11 +32,6 @@
   (lsp-ui-peek-always-show t)
   (lsp-ui-sideline-show-hover t)
   (lsp-ui-doc-enable nil))
-
- (use-package lsp-completion
-  :after lsp-mode
-  :custom
-  (lsp-completion-enable t))
 
 (use-package lsp-treemacs)
 

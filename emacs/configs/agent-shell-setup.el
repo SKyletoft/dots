@@ -1,4 +1,4 @@
-;;; gptel-setup.el --- Import gptel and setup tools for it to use  -*- lexical-binding: t -*-
+;;; agent-shell-setup.el --- Configure agent-shell  -*- lexical-binding: t -*-
 ;;; Commentary:
 ;;; Code:
 
@@ -17,9 +17,10 @@
      :install-instructions "Install maki via home-manager (inputs.maki) or see https://maki.sh/docs/quick-start/."))
 
 (defun my/agent-shell-maki-start ()
-        (interactive)
-        (agent-shell--dwim :config (my/agent-shell-maki-make-agent-config)
-                :new-shell t))
+  "Start a new Maki agent shell."
+  (interactive)
+  (agent-shell--dwim :config (my/agent-shell-maki-make-agent-config)
+                     :new-shell t))
 
 (use-package agent-shell
   :config
@@ -28,5 +29,5 @@
   :hook
   (agent-shell-mode . (lambda () (setq-local buffer-undo-list t))))
 
-(provide 'gptel-setup)
-;;; gptel-setup.el ends here.
+(provide 'agent-shell-setup)
+;;; agent-shell-setup.el ends here.

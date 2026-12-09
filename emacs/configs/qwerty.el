@@ -55,7 +55,7 @@
 
   (evil-define-key '(normal visual motion) 'global
     (kbd "W") 'evil-jump-item
-    (kbd "S") 'evil-jump-paragraph)
+    (kbd "S") 'evil-forward-paragraph)
 
   (evil-define-key '(normal motion) 'global
     (kbd "C-c") 'evil-yank
@@ -175,7 +175,6 @@
               (kbd "SPC v")   'gud-break
               (kbd "SPC e")   'lsp-treemacs-errors-list
               (kbd "<f2>")    'lsp-rename
-              (kbd "<f5>")    'dap-debug
               (kbd "SPC M-n") 'flycheck-next-error
               (kbd "SPC M-p") 'flycheck-previous-error)))
 
@@ -184,7 +183,6 @@
   (lang-with-lsp html-ts-mode-map)
   (lang-with-lsp css-ts-mode-map)
   (lang-with-lsp json-ts-mode-map)
-  (lang-with-lsp typescript-mode-map)
   (lang-with-lsp typescript-ts-mode-map)
   (lang-with-lsp pest-mode-map)
   (lang-with-lsp csharp-ts-mode-map)
@@ -198,14 +196,12 @@
   (lang-with-lsp kotlin-mode-map)
   (lang-with-lsp tuareg-mode-map)
   (lang-with-lsp haskell-ts-mode-map)
-  (lang-with-lsp haskell-mode-map)
-  (lang-with-lsp rustic-mode-map)
   (lang-with-lsp rust-ts-mode-map)
   (lang-with-lsp erlang-mode-map)
   (lang-with-lsp bash-ts-mode-map)
   (lang-with-lsp sh-mode-map)
   (lang-with-lsp python-ts-mode-map)
-  (lang-with-lsp dafny-mode-map)
+  (lang-with-lsp dafny-2-mode-map)
   (lang-with-lsp glsl-mode-map)
   (lang-with-lsp roc-ts-mode-map)
   (lang-with-lsp swift-ts-mode-map)
@@ -232,13 +228,6 @@
   (evil-define-key 'visual haskell-ts-mode-map
     (kbd "SPC r") 'hs-slime-v)
   (evil-define-key 'normal haskell-ts-mode-map
-    (kbd "SPC t") 'lsp-lens-mode
-    (kbd "SPC r") 'hs-slime-n
-    (kbd "<f5>")  'ghci)
-
-  (evil-define-key 'visual haskell-mode-map
-    (kbd "SPC r") 'hs-slime-v)
-  (evil-define-key 'normal haskell-mode-map
     (kbd "SPC t") 'lsp-lens-mode
     (kbd "SPC r") 'hs-slime-n
     (kbd "<f5>")  'ghci)
@@ -300,21 +289,9 @@
   (evil-define-key 'normal rust-ts-mode-map
     (kbd "SPC I") 'save-and-cargo-fmt-project)
 
-  (evil-define-key 'normal rustic-mode-map
-    (kbd "SPC I") 'rustic-format-buffer)
-  (evil-define-key 'visual rustic-mode-map
-    (kbd "SPC I") 'rustic-format-region)
-  (evil-define-key '(normal visual) rustic-mode-map
-    (kbd "SPC r")  'rustic-cargo-run
-    (kbd "<f4>")   'rustic-popup
-    (kbd "<f5>")   'rust-compile-and-dap
-    (kbd "C-<f5>") 'rustic-cargo-build
-    (kbd "M-<f5>") 'rustic-cargo-test)
-
   (evil-define-key 'normal conf-toml-mode-map
-    (kbd "<f5>")   'rust-compile-and-dap
-    (kbd "C-<f5>") 'rustic-cargo-build
-    (kbd "M-<f5>") 'rustic-cargo-test)
+    (kbd "C-<f5>") (lambda () (interactive) (compile "cargo build"))
+    (kbd "M-<f5>") (lambda () (interactive) (compile "cargo test")))
 
   (evil-define-key 'normal emacs-lisp-mode-map
     (kbd "SPC r") 'eval-buffer)
@@ -327,11 +304,7 @@
     (kbd "SPC i") 'indent-region)
   (evil-define-key '(normal visual) lisp-mode-shared-map
     (kbd "SPC g") 'xref-find-definitions
-    (kbd "SPC f") 'describe-symbol
-    (kbd "SPC d") 'paredit-forward-slurp-sexp
-    (kbd "SPC D") 'paredit-forward-barf-sexp
-    (kbd "SPC a") 'paredit-backward-slurp-sexp
-    (kbd "SPC A") 'paredit-backward-barf-sexp)
+    (kbd "SPC f") 'describe-symbol)
 
   (evil-define-key 'normal scheme-mode-map
     (kbd "SPC r") 'slime-n
@@ -416,25 +389,11 @@
     (kbd "SPC e") 'gud-cont
     (kbd "SPC w") 'gud-finish)
 
-  ;; (evil-define-key 'insert ghostel-mode-map
-    ;; (kbd "C-V")      'vterm-yank
-    ;; (kbd "<delete>") 'vterm-send-delete
-    ;; (kbd "C-g")      'vterm--self-insert
-    ;; (kbd "C-a")      'vterm--self-insert
-    ;; (kbd "C-d")      'vterm--self-insert
-    ;; [?\t]            'vterm--self-insert
-    ;; (kbd "<tab>")    'vterm--self-insert
-    ;; )
   (evil-define-key '(normal emacs) ghostel-mode-map
     (kbd "C-M-w") 'windmove-up
     (kbd "C-M-s") 'windmove-down
     (kbd "C-M-a") 'windmove-left
-    (kbd "C-M-d") 'windmove-right
-    ;; (kbd "C-V")   'vterm-yank
-    ;; (kbd "C-v")   'vterm-yank
-    )
-  ;; (evil-define-key 'normal vterm-mode-map
-  ;;   (kbd "SPC r") 'vt-reload)
+    (kbd "C-M-d") 'windmove-right)
 
   (evil-define-key 'motion compilation-mode-map
     (kbd "SPC m") 'magit
@@ -458,7 +417,7 @@
 
   (evil-define-key '(normal emacs motion) Buffer-menu-mode-map
     (kbd "<return>") 'Buffer-menu-this-window
-    (kbd "C-n")      'nuke-all-buffers)
+    (kbd "C-n")      'my/nuke-all-buffers)
 
   (evil-define-key 'normal pdf-view-mode-map
     (kbd "SPC g") 'pdf-view-goto-page

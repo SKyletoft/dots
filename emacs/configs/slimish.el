@@ -1,108 +1,101 @@
 ;;; slimish.el --- Shortcuts to quickly and easily copy code to a repl  -*- lexical-binding: t -*-
 ;;; Commentary:
-;;; Depends on vterm and multi-vterm
+;;; Depends on ghostel.
 ;;; Code:
 
-(defun vterm-slime ()
-  (interactive)
-  (let ((file-name (buffer-file-name)))
-    (when (get-buffer "paste-vterm")
-      (save-excursion)
-      (switch-to-buffer "paste-vterm")
-      (if (eq major-mode
-              'fundamental-mode)
-          (kill-buffer "paste-vterm")))
-    (when (not (get-buffer "paste-vterm"))
-      (split-window-horizontally)
-      (windmove-right)
-      (multi-vterm)
-      (rename-buffer "paste-vterm"))))
+(require 'ghostel)
+(require 'ghostel-compile)
 
-(defun send-to-vterm ()
-"Paste the clipboard into the repl session.
-If no repl exists it just runs recompile instead."
-  (if (not (get-buffer "paste-vterm"))
+(defconst my/slime-repl-buffer "paste-ghostel")
+
+(defconst my/ghci-buffer "ghci")
+
+(defun my/slime-live-buffer-p (name)
+  "Return non-nil when NAME names a live ghostel terminal."
+  (let ((buffer (get-buffer name)))
+    (and buffer
+         (with-current-buffer buffer
+           (and (derived-mode-p 'ghostel-mode)
+                (process-live-p ghostel--process))))))
+
+(defun my/slime-repl (name)
+  "Show a live ghostel buffer NAME, creating it in a right-hand split if needed."
+  (unless (my/slime-live-buffer-p name)
+    (when (get-buffer name)
+      (kill-buffer name))
+    (split-window-horizontally)
+    (windmove-right)
+    (let ((ghostel-buffer-name name))
+      (ghostel)))
+  (let ((buffer (get-buffer name)))
+    (unless (eq (current-buffer) buffer)
+      (switch-to-buffer buffer))
+    buffer))
+
+(defun send-to-ghostel ()
+  "Paste the kill ring into the repl session.
+If no repl exists it just runs `ghostel-recompile' instead."
+  (if (not (my/slime-live-buffer-p my/slime-repl-buffer))
       (ghostel-recompile)
-    (let ((b (current-buffer)))
-      (switch-to-buffer "paste-vterm")
-      (vterm-yank)
-      (vterm-send-return)
-      (vterm-send-return)
-      (switch-to-buffer b))))
+    (let ((origin (current-buffer)))
+      (switch-to-buffer my/slime-repl-buffer)
+      (ghostel-yank)
+      (ghostel-send-key "return")
+      (ghostel-send-key "return")
+      (switch-to-buffer origin))))
 
 (defun slime-n ()
-"Copy the current paragraph and send it to the repl."
+  "Copy the current paragraph and send it to the repl."
   (interactive)
-
   (save-mark-and-excursion
     (copy-paragraph)
-    (send-to-vterm)))
+    (send-to-ghostel)))
 
 (defun slime-buf ()
-"Copy the current selection and send it to the repl."
+  "Copy the whole buffer and send it to the repl."
   (interactive)
-  (mark-whole-buffer)
-  (kill-ring-save (region-beginning) (region-end))
-  (send-to-vterm))
+  (kill-ring-save (point-min) (point-max))
+  (send-to-ghostel))
 
 (defun slime-v ()
-"Copy the current selection and send it to the repl."
+  "Copy the current selection and send it to the repl."
   (interactive)
   (kill-ring-save (region-beginning) (region-end))
-  (send-to-vterm))
+  (send-to-ghostel))
 
 (defun ghci ()
-"Spawn a ghci terminal in a buffer named ghci.  If currently in haskell-mode, load the current file."
+  "Spawn a ghci terminal in a buffer named ghci.
+If currently in haskell-ts-mode, load the current file."
   (interactive)
   (let ((file-name (buffer-file-name))
-        (is-haskell (or (eq major-mode 'haskell-mode)
-                        (eq major-mode 'haskell-ts-mode))))
-    (when (not (get-buffer "ghci"))
-      (split-window-horizontally)
-      (windmove-right)
-      (multi-vterm)
-      (rename-buffer "ghci")
-      ; $ command -v ghci &> /dev/null && command ghci || nix-shell -p ghc --run "command ghci"
-      (vterm-insert "ghci -XGHC2021 -XLambdaCase ")
-      (if is-haskell
-          (vterm-insert file-name))
-      (vterm-send-return)
-      (vterm-send "C-l")
-      (evil-force-normal-state))))
-
-(defun kill-ghci ()
-  (interactive)
-  (kill-buffer "ghci"))
-
-(defun python-repl ()
-  (interactive)
-  (let ((file-name (file-name-base (buffer-file-name)))
-        (is-python (eq major-mode 'python-ts-mode)))
-    (vterm-slime)
-    (vterm-insert "python3 ")
-    (vterm-send-return)
-    (if is-python
-        (vterm-insert (concat "from "
-                              file-name
-                              " import *")))
-    (vterm-send-return)
+        (is-haskell (derived-mode-p 'haskell-ts-mode)))
+    (unless (my/slime-live-buffer-p my/ghci-buffer)
+      (my/slime-repl my/ghci-buffer)
+      (ghostel-send-string "ghci -XGHC2021 -XLambdaCase ")
+      (when is-haskell
+        (ghostel-send-string file-name))
+      (ghostel-send-key "return")
+      (ghostel-send-key "l" "ctrl"))
+    (unless (eq (current-buffer) (get-buffer my/ghci-buffer))
+      (switch-to-buffer my/ghci-buffer))
     (evil-force-normal-state)))
 
-(defun kill-repl ()
+(defun python-repl ()
+  "Spawn a Python repl and import the current module."
   (interactive)
-  (kill-buffer "paste-vterm"))
-
-(defun copy-function ()
-"Mark and copy the current function as defined by tree sitter."
-  (evil-visual-state)
-  (call-interactively 'evil-a-paragraph)
-  (condition-case nil
-      (call-interactively 'evil-textobj-tree-sitter-function--function.outer)
-    (error nil))
-  (call-interactively 'evil-yank))
+  (let ((is-python (derived-mode-p 'python-ts-mode)))
+    (my/slime-repl my/slime-repl-buffer)
+    (ghostel-send-string "python3 ")
+    (ghostel-send-key "return")
+    (when (and is-python buffer-file-name)
+      (ghostel-send-string (concat "from "
+                                   (file-name-base buffer-file-name)
+                                   " import *")))
+    (ghostel-send-key "return")
+    (evil-force-normal-state)))
 
 (defun copy-paragraph ()
-"Mark and copy the current paragraph."
+  "Mark and copy the current paragraph."
   (backward-paragraph)
   (let ((start (point)))
     (forward-paragraph)
@@ -110,61 +103,59 @@ If no repl exists it just runs recompile instead."
       (kill-ring-save start end))))
 
 (defun send-to-ghci ()
-"Paste the clipboard into the ghci session wrapped in :{ :}.
-If the ghci buffer doesn't exist it runs recompile instead."
-  (if (not (get-buffer "ghci"))
+  "Paste the kill ring into the ghci session wrapped in :{ :}.
+If the ghci buffer doesn't exist it runs `ghostel-recompile' instead."
+  (if (not (my/slime-live-buffer-p my/ghci-buffer))
       (ghostel-recompile)
-    (let ((b (current-buffer)))
-      (switch-to-buffer "ghci")
-      (vterm-insert ":{\n")
-      (vterm-yank)
-      (vterm-send-return)
-      (vterm-insert ":}")
-      (vterm-send-return)
-      (switch-to-buffer b))))
+    (let ((origin (current-buffer)))
+      (switch-to-buffer my/ghci-buffer)
+      (ghostel-send-string ":{\n")
+      (ghostel-yank)
+      (ghostel-send-key "return")
+      (ghostel-send-string ":}")
+      (ghostel-send-key "return")
+      (switch-to-buffer origin))))
 
 (defun hs-slime-n ()
-"Copy the current paragraph and send it to ghci."
+  "Copy the current paragraph and send it to ghci."
   (interactive)
   (save-mark-and-excursion
     (copy-paragraph)
     (send-to-ghci)))
 
 (defun hs-slime-v ()
-"Copy the current selection and send it to ghci."
+  "Copy the current selection and send it to ghci."
   (interactive)
   (kill-ring-save (region-beginning) (region-end))
   (send-to-ghci))
 
-(defun hs-slime-dwim ()
-"Do hs-slime-n or hs-slime-v depending on if there's a current selection."
+(defun kill-ghci ()
+  "Kill the ghci terminal buffer, if it exists."
   (interactive)
-  (if (region-active-p)
-      (hs-slime-v)
-    (hs-slime-n)))
-
-(defun hs-run ()
-"Reload the file in ghci and run `main`'."
-  (interactive)
-  (save-mark-and-excursion
-    (let ((b (current-buffer)))
-      (switch-to-buffer "ghci")
-      (vterm-insert ":r\nmain")
-      (vterm-send-return)
-      (switch-to-buffer b))))
+  (when (get-buffer my/ghci-buffer)
+    (kill-buffer my/ghci-buffer)))
 
 (defun hs-reload ()
+  "Reload the current file in ghci."
   (interactive)
   (save-mark-and-excursion
-    (let ((b (current-buffer)))
-      (switch-to-buffer "ghci")
-      (vterm-insert ":r")
-      (vterm-send-return)
-      (switch-to-buffer b))))
+    (let ((origin (current-buffer)))
+      (switch-to-buffer my/ghci-buffer)
+      (ghostel-send-string ":r")
+      (ghostel-send-key "return")
+      (switch-to-buffer origin))))
 
-(defun vt-reload ()
+(defun hs-run ()
+  "Reload the file in ghci and run `main`."
   (interactive)
-  (vterm-insert ":!clear\n:r\n"))
+  (save-mark-and-excursion
+    (let ((origin (current-buffer)))
+      (switch-to-buffer my/ghci-buffer)
+      (ghostel-send-string ":r")
+      (ghostel-send-key "return")
+      (ghostel-send-string "main")
+      (ghostel-send-key "return")
+      (switch-to-buffer origin))))
 
 (provide 'slimish)
-;;; slimish.el ends here
+;;; slimish.el ends here.

@@ -2,22 +2,6 @@
 ;;; Commentary:
 ;;; Code:
 
-(defun my/is-whitespace (c)
-  "Returns true if C is \\t, \\r, \\n, \\s, \\e or \\a."
-  (or (eq c ?\t)
-      (eq c ?\r)
-      (eq c ?\n)
-      (eq c ?\s)
-      (eq c ?\e)
-      (eq c ?\a)))
-
-(defun my/snippet-or-indent ()
-  "Try to complete with Yasnippet and indent if it fails."
-  (interactive)
-  (cond
-   ((yas-expand) t)
-   ((my/is-whitespace (char-before)) (my/indent-line))))
-
 ;; Indents
 (defun my/indent-line ()
   (interactive)
@@ -83,44 +67,6 @@
   (interactive)
   (wrap-selection-in "$" "$"))
 
-(defun return-to-open-brace ()
-  "Move to previous (, [ or {"
-  (let ((open-p 0)
-        (open-s 0)
-        (open-c 0)
-        (cont 't))
-    (while cont
-      (let ((c (char-after)))
-        (cond ((or (and (eq c ?\() (eq open-p 0))
-                   (and (eq c ?\[) (eq open-s 0))
-                   (and (eq c ?\{) (eq open-c 0))
-                   (eq (point) 1))
-               (setq cont nil))
-              ((eq c ?\))
-               (setq open-p (- open-p 1)))
-              ((eq c ?\])
-               (setq open-s (- open-s 1)))
-              ((eq c ?\})
-               (setq open-c (- open-c 1)))
-              ((eq c ?\()
-               (setq open-p (+ open-p 1)))
-              ((eq c ?\[)
-               (setq open-s (+ open-s 1)))
-              ((eq c ?\{)
-               (setq open-c (+ open-c 1)))))
-      (backward-char))
-    (forward-char)))
-
-(defun remove-wrappers ()
-  "Remove closest wrapping (), [] or {}."
-  (interactive)
-  (save-mark-and-excursion
-    (return-to-open-brace)
-    (save-mark-and-excursion
-      (evil-jump-item)
-      (delete-forward-char 1))
-    (delete-forward-char 1)))
-
 (defun comment-or-uncomment-line ()
   "Mark current line as region and run \"comment-or-uncomment-region\"."
   (interactive)
@@ -147,7 +93,7 @@
 ;; Section header insertion function
 (defun insert-header (title width)
   "Insert a - wrapped TITLE with the text centred on a WIDTH long line:
------ EXAMPLE -----"
+--- EXAMPLE ---"
   (interactive
    (list
     (read-string "Title: ")
@@ -170,7 +116,6 @@
 ;; Evil quit
 (evil-define-command evil-quit
   (&optional force)
-  :repeat nil
   :repeat nil
   (if (eq (window-main-window) (selected-window))
       (if (equal (buffer-name) "*dashboard*") nil (kill-buffer))
@@ -236,7 +181,7 @@
                                                                 (boolean_literal) @boolean_literal]))))
 
 (define-key evil-outer-text-objects-map "m" (evil-textobj-tree-sitter-get-textobj "import"
-                                              '((python-mode . [(import_statement) @import])
+                                              '((python-ts-mode . [(import_statement) @import])
                                                 (rust-ts-mode . [(use_declaration) @import]))))
 
 (define-key evil-inner-text-objects-map "f" (evil-textobj-tree-sitter-get-textobj "function.inner"))
@@ -281,11 +226,6 @@
               (interactive)
               (evil-textobj-tree-sitter-goto-textobj "function.outer" t t)))
 
-(defun select-with-symex ()
-  (interactive)
-  (evil-visual-state)
-  (symex-select-nearest))
-
 (setq my/left-margin-p nil)
 (setq-default my/left-margin-default 85)
 
@@ -309,12 +249,6 @@ As opposed to `list-buffers` which will split the window."
   (list-buffers)
   (evil-motion-state))
 
-(defun save-and-black-buffer ()
-  (interactive)
-  (save-buffer)
-  (shell-command (concat "black "
-                         (buffer-file-name)))
-  (revert-buffer t t t))
 
 (defun save-and-clang-format-buffer ()
   (interactive)
@@ -377,14 +311,12 @@ As opposed to `list-buffers` which will split the window."
       (delete-char 24))
      (t (insert "#[cfg(debug_assertions)] ")))))
 
-(setq my/last-command-buffer "")
 (defun run-command (command)
-"A second compilation buffer that remembers the COMMAND seperately from 'compile-command'."
+  "Run COMMAND in a second compilation buffer without changing `compile-command'."
   (interactive "MShell command: ")
   (let ((old-compile-command compile-command))
     (ghostel-compile command)
-    (setq-local compile-command old-compile-command
-                my/last-command-buffer command)))
+    (setq-local compile-command old-compile-command)))
 
 (defun up-five ()
   (interactive)
@@ -403,24 +335,12 @@ As opposed to `list-buffers` which will split the window."
                      ".pdf"))
   (evil-window-left 1))
 
-;; (use-package agda-input
-;;   :ensure nil
-;;   :demand t
-;;   :hook (minibuffer-setup . (lambda ()
-;;                               "Use the input method of the buffer that opened the minibuffer,
-;; except when the minibuffer was opened from inside a posframe."
-;;                               (let ((window (minibuffer-selected-window)))
-;;                                 (when (and window (not (my/window-in-posframe-p window)))
-;;                                   (let* ((buffer (window-buffer window))
-;;                                          (input-method
-;;                                           (if (and (boundp 'evil-local-mode)
-;;                                                    (buffer-local-value 'evil-local-mode buffer)
-;;                                                    (boundp 'evil-input-method))
-;;                                               (buffer-local-value 'evil-input-method buffer)
-;;                                             (buffer-local-value 'current-input-method buffer))))
-;;                                     (if (and input-method (assoc input-method input-method-alist))
-;;                                         (activate-input-method input-method)
-;;                                       (deactivate-input-method)))))))
-;;   )
+(use-package agda-input
+  :ensure nil
+  :demand t
+  :config
+  ;; Make the Agda input method available in every buffer, not just Agda
+  ;; buffers.  `C-\' (toggle-input-method) then switches to it globally.
+  (setq-default default-input-method "Agda"))
 
 (provide 'evil-config)

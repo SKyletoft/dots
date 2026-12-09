@@ -4,34 +4,47 @@
 
 ;; Functions
 
-(defun kill-buffers-on-all-frames-exited (_)
-  "Kills all buffers if no frames exist."
-  (let ((frames (length (x-frame-list-z-order))))
-    (if (eq frames 0)
-        (progn
-          (nuke-all-buffers)
-          (about-emacs)))))
+(defun scale-for-medea (value)
+  "Scale VALUE by 2 on hosts other than medusa."
+  (if (string-equal (system-name) "medusa") value (* 2 value)))
+
+(defun my/nuke-all-buffers ()
+  "Kill all buffers, then restore a single window."
+  (interactive)
+  (mapc #'kill-buffer (buffer-list))
+  (delete-other-windows))
+
+(defun my/show-trailing-whitespace ()
+  "Highlight trailing whitespace in editable code buffers only.
+Skips `special-mode' (magit, dired, help, ...) and
+`compilation-mode' (including `ghostel-compile-view-mode')."
+  (unless (derived-mode-p 'special-mode 'compilation-mode)
+    (setq-local show-trailing-whitespace t)))
+(add-hook 'prog-mode-hook #'my/show-trailing-whitespace)
+
+(defun my/flyspell-prog-mode ()
+  "Enable `flyspell-prog-mode' except in non-editable buffers."
+  (unless (derived-mode-p 'special-mode 'compilation-mode)
+    (flyspell-prog-mode)))
 
 ;; Variables
 
-(setq visual-line-mode -1
-      frame-resize-pixelwise t
-      xterm-mouse-mode 1
-      global-auto-revert-non-file-buffers t
+(setq frame-resize-pixelwise t
       ring-bell-function 'ignore
       use-dialog-box nil
-      show-trailing-whitespace t
       scroll-margin 1
       scroll-step 1
       scroll-conservatively 10000
       scroll-preserve-screen-position 1
       mouse-wheel-scroll-amount '(1 ((shift) . 2))
       mouse-wheel-progressive-speed nil
-      mouse-wheel-follow-mouse 't
+      mouse-wheel-follow-mouse t
       initial-scratch-message ""
       auth-sources '("~/.authinfo")
       xref-search-program 'ripgrep
+      global-auto-revert-non-file-buffers t
       safe-local-variable-values '((compile-command . t)))
+(xterm-mouse-mode 1)
 (add-hook 'prog-mode-hook 'auto-revert-mode)
 (put 'downcase-region 'disabled nil)
 ; (add-to-list 'warning-suppress-log-types '(defvaralias))
@@ -40,17 +53,6 @@
 (defalias 'yes-or-no-p 'y-or-n-p)
 
 ;; Load packages
-
-; NOTE: THIS SHOULD BE THE FIRST PACKAGE LOADED
-; (use-package compile-angel
-  ; :ensure t
-  ; :demand t
-  ; :config
-  ; (setq compile-angel-verbose t)
-  ; (add-hook 'emacs-lisp-mode-hook #'compile-angel-on-save-local-mode)
-  ; (push "/init.el" compile-angel-excluded-files)
-  ; (push "/early-init.el" compile-angel-excluded-files)
-  ; (compile-angel-on-load-mode 1))
 
 (use-package buffer-terminator
   :ensure t
@@ -87,7 +89,7 @@
 
 (use-package ivy-posframe
   :custom
-  (vertico-posframe-parameters
+  (ivy-posframe-parameters
    '((left-fringe . 8)
      (right-fringe . 8))))
 (ivy-posframe-mode 1)
@@ -120,14 +122,6 @@
 (global-diff-hl-mode 1)
 (diff-hl-flydiff-mode 1)
 
-;; (use-package vterm
-;;   :config (setenv "BAT_THEME" "ansi")
-;;   :hook
-;;   (vterm-mode . (lambda ()
-;;                   (setq-local vterm-term-environment-variable 'eterm-color
-;;                               vterm-kill-buffer-on-exit t
-;;                               vterm-timer-delay nil)
-;;                   (evil-emacs-state))))
 (use-package ghostel)
 (use-package ghostel-compile)
 
@@ -152,14 +146,12 @@
 
 (use-package ispell
   :config
-  (setq flyspell-mode 1
-        flyspell-prog-mode 1))
-(use-package flyspell
-  :config
   (require 'dictionary-path)
   (setq ispell-dictionary "en_GB"))
 
-(use-package dape)
+(use-package flyspell
+  :hook ((text-mode . flyspell-mode)
+         (prog-mode . my/flyspell-prog-mode)))
 
 (use-package indent-bars
   :config

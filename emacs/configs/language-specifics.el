@@ -82,9 +82,9 @@
               (prolog-mode))
             (when (and (stringp buffer-file-name)
                        (string-match "\\.art\\'" buffer-file-name))
+              (artemis-mode)
               (set-indents 8 8 t)
-              (editorconfig-apply)
-              (setq-local artemis-mode 1))
+              (editorconfig-apply))
             (when (and (stringp buffer-file-name)
                        (string-match "\\.agda\\'" buffer-file-name))
               (try-direnv-update-directory-environment)
@@ -99,19 +99,15 @@
         (c++-mode        . c++-ts-mode)
         (c-mode          . c-ts-mode)
         (javascript-mode . js-ts-mode)
-        (typescript-mode . typescript-ts-mode)
         (json-mode       . json-ts-mode)
         (js-json-mode    . json-ts-mode)
         ;; (html-mode       . html-ts-mode) ; Disabled as tree sitter segfaults right now
         ;; (mhtml-mode      . html-ts-mode)
         (nix-mode        . nix-ts-mode)
-        (rustic-mode     . rust-ts-mode)
         (python-mode     . python-ts-mode)
         (sh-mode         . bash-ts-mode)
-        (haskell-mode    . haskell-ts-mode)
         (csharp-mode     . csharp-ts-mode)
         (tex-mode        . latex-mode)
-        (ispc-mode       . ispc-ts-mode)
         (markdown-mode   . markdown-ts-mode)
         (lua-mode        . lua-ts-mode)))
 
@@ -133,8 +129,6 @@
   (try-direnv-update-environment)
   (set-indents 8 2 nil)
   (setq-local lsp-idle-delay 0.6
-              eldoc-mode 0
-              lsp-lens-mode 0
               lsp-eldoc-enable-hover nil
               eldoc-documentation-function #'ignore
               lsp-ui-doc-mode t
@@ -146,6 +140,8 @@
               lsp-haskell-formatting-provider "fourmolu"
               lsp-haskell-plugin-fourmolu-config-external t
               lsp-haskell-plugin-fourmolu-config-path "fourmolu")
+  (eldoc-mode -1)
+  (lsp-lens-mode -1)
   (editorconfig-apply)
   (hs-minor-mode 1)
   (lsp)
@@ -159,10 +155,6 @@
     (goto-char (point-min))
     (replace-string "!=" "/=")))
 
-(use-package haskell-mode
-  :defer t
-  :hook
-  (haskell-mode . haskell-hook-fn))
 (use-package haskell-ts-mode
   :defer t
   :mode ("\\.hs\\'" . haskell-ts-mode)
@@ -186,8 +178,7 @@
 (use-package idris-mode
   :defer t
   :hook (idris-mode . (lambda ()
-                        (set-indents 8 2 nil)
-                        (setq-local topsy-mode 0)))
+                        (set-indents 8 2 nil)))
   :custom
   (idris-interpreter-path "idris2"))
 
@@ -209,8 +200,6 @@
                       (setq-local buffer-save-without-query t))
                     (set-indents 8 8 t)
                     (setq-local lsp-idle-delay 0.6
-                                eldoc-mode nil
-                                lsp-lens-mode nil
                                 lsp-eldoc-enable-hover nil
                                 eldoc-documentation-function #'ignore
                                 lsp-ui-doc-mode t
@@ -218,17 +207,18 @@
                                 lsp-ui-sideline-enable t
                                 fill-column 100
                                 compile-command "cargo --color always run ")
+                    (eldoc-mode -1)
+                    (lsp-lens-mode -1)
                     (try-direnv-update-environment)
                     (lsp)
                     (lsp-lens-hide)
                     (lsp-inlay-hints-mode)
-                    (hs-minor-mode)
+                    (hs-minor-mode 1)
                     (editorconfig-apply)
-                    (indent-bars-mode)))
+                    (indent-bars-mode 1)))
   :custom
   (lsp-rust-analyzer-server-display-inlay-hints t)
   (lsp-rust-analyzer-cargo-watch-command "clippy")
-  (lsp-rust-analyzer-server-display-inlay-hints t)
   (lsp-rust-analyzer-display-lifetime-elision-hints-enable "skip_trivial")
   (lsp-rust-analyzer-display-chaining-hints t)
   (lsp-rust-analyzer-display-lifetime-elision-hints-use-parameter-names t)
@@ -238,40 +228,18 @@
   (lsp-rust-analyzer-proc-macro-enable t)
   (lsp-rust-analyzer-rustfmt-args "--edition=2021")
   (lsp-rust-analyzer-cargo-target-dir t)
-  (lsp-rust-analyzer-check-all-targets)
+  (lsp-rust-analyzer-check-all-targets t)
   (lsp-eldoc-hook nil)
   (lsp-enable-symbol-highlighting nil)
   (lsp-signature-auto-activate nil)
   (lsp-inlay-hint-enable t)
   (lsp-inlay-hints-enable t))
 
-;; For rustic mode only
-(defun rust-compile-and-dap ()
-  (interactive)
-  (let* ((workspace (lsp-workspace-root))
-         (project-name (file-name-nondirectory workspace))
-         (exe-dir (concat workspace
-                          "/target/debug/"
-                          project-name)))
-    (save-window-excursion (rustic-cargo-build))
-    (dap-debug (list :type "gdb"
-                     :request "launch"
-                     :name "GDB::Run Cargo project"
-                     :gdbpath "rust-gdb"
-                     :target exe-dir
-                     :cwd workspace))
-    (save-window-excursion
-      (switch-buffer "*GDB::Run Cargo project out*")
-      (evil-motion-state)
-      (switch-buffer "*GDB::Run Cargo project stderr*")
-      (evil-motion-state))))
-
 (add-hook 'emacs-lisp-mode-hook
           (lambda ()
             (flycheck-elsa-setup)
             (set-indents 8 2 nil)
             (flycheck-mode)
-            (add-hook 'before-save-hook 'lisp-kbd 90 't)
             (prettify-symbols-mode 1)
             (hs-minor-mode 1)
             (editorconfig-apply)))
@@ -284,12 +252,6 @@
     (replace-string "centre" "center")
     (replace-string "colour" "color")))
 
-(defun lisp-kbd ()
-  (interactive)
-  (save-excursion
-    (goto-line 0)
-    (replace-string "kbd" "kbd")))
-
 (defun agda-arrow-fix ()
   (interactive)
   (save-excursion
@@ -301,16 +263,16 @@
     (replace-regexp "\\b<-\\b" "←")))
 
 (defun c-cpp-mode-hook-impl ()
-  (setq-local xref-etags-mode 1
-              lsp-ui-sideline-show-hover nil
-              lsp-ui-sideline-enable 't
+  (setq-local lsp-ui-sideline-show-hover nil
+              lsp-ui-sideline-enable t
               lsp-enable-on-type-formatting nil
-              electric-indent-mode 1
               lsp-clients-clangd-arguments '("--header-insertion-decorators=0" "--clang-tidy")
-              gdb-many-windows-mode 1
               compile-command "make -j "
               comment-start "// "
               comment-end "")
+  (xref-etags-mode 1)
+  (electric-indent-local-mode 1)
+  (gdb-many-windows 1)
   (c-ts-mode-set-style "java")
   (hs-minor-mode 1)
   (try-direnv-update-environment)
@@ -377,14 +339,14 @@
 (add-hook 'mhtml-mode-hook
           (lambda ()
             (hs-minor-mode 1)
-            (setq-local electric-indent-mode nil)
+            (electric-indent-local-mode -1)
             (set-indents 8 8 t)
             (editorconfig-apply)
             (add-hook 'before-save-hook 'americanise 90 't)))
 (add-hook 'html-ts-mode-hook
           (lambda ()
             (hs-minor-mode 1)
-            (setq-local electric-indent-mode nil)
+            (electric-indent-local-mode -1)
             (set-indents 8 8 t)
             (editorconfig-apply)
             (add-hook 'before-save-hook 'americanise 90 't)))
@@ -406,7 +368,7 @@
           (lambda ()
             (hs-minor-mode 1)
             (set-indents 8 2 nil)
-            (setq-local eldoc-mode nil)
+            (eldoc-mode -1)
             (try-direnv-update-environment)
             (lsp)
             (editorconfig-apply)))
@@ -517,24 +479,22 @@
   (wgsl-mode . (lambda ()
                  (hs-minor-mode 1)
                  (set-indents 8 8 t)
+                 (setq-local compile-command "cargo run"
+                             wgsl-inlay-hints-enabled t
+                             wgsl-inlay-hints-types t
+                             wgsl-inlay-hints-parameters t
+                             wgsl-inlay-hints-struct-layout nil
+                             wgsl-inlay-hints-type-verbosity "compact"
+                             wgsl-diagnostics-types t
+                             wgsl-diagnostics-naga-parsing nil
+                             wgsl-diagnostics-naga-validation t
+                             wgsl-diagnostics-naga-version "0.14")
                  (try-direnv-update-environment)
-                 (lsp)))
-  :config
-  (setq-local compile-command "cargo run"
-              wgsl-inlay-hints-enabled t
-              wgsl-inlay-hints-types t
-              wgsl-inlay-hints-parameters t
-              wgsl-inlay-hints-struct-layout nil
-              wgsl-inlay-hints-type-verbosity "compact"
-              wgsl-diagnostics-types t
-              wgsl-diagnostics-naga-parsing nil
-              wgsl-diagnostics-naga-validation t
-              wgsl-diagnostics-naga-version "0.14"))
+                 (lsp))))
 
 (defun glsl-hook ()
   (interactive)
   (hs-minor-mode 1)
-  (define-key glsl-mode-map (kbd "S-<iso-lefttab>") 'ff-find-other-file 'remove)
   (set-indents 8 8 t)
   (editorconfig-apply)
   (try-direnv-update-environment)
@@ -546,14 +506,11 @@
   (glsl-ts-mode . glsl-hook))
 
 (use-package pest-mode
-  :defer t
+  :mode ("\\.pest\\'" . pest-mode)
   :hook
   (pest-mode . (lambda ()
                  (hs-minor-mode 1)
-                 (set-indents 8 8 t)))
-  :config
-  (autoload 'pest-mode "pest-mode")
-  (add-to-list #'auto-mode-alist '("\\.pest\\'" . pest-mode)))
+                 (set-indents 8 8 t))))
 
 (use-package go-ts-mode
   :defer t
@@ -577,8 +534,8 @@
                    (editorconfig-apply)
                    (try-direnv-update-environment)
                    (setq-local lsp-ui-sideline-show-hover nil
-                               eldoc-mode nil
                                compile-command "make -skj -C ../../.. ")
+                   (eldoc-mode -1)
                    (lsp))))
 
 (use-package typescript-ts-mode
@@ -670,21 +627,18 @@
 (use-package emacs
   :config
   (setq sql-use-indent-support nil)
-  :hook (sql-mode . (lambda ()
-                      (lsp)
-                      (set-indents 8 8 t)
-                      (editorconfig-apply))))
-
-(use-package emacs
-  :config
   (lsp-register-client
-    (make-lsp-client
+   (make-lsp-client
     :new-connection (lsp-stdio-connection '("prolog-lsp" "stdio"))
     :major-modes '(prolog-mode)
     :priority 1
     :multi-root t
     :server-id 'prolog-ls))
-  :hook (prolog-mode . (lambda ()
+  :hook (sql-mode . (lambda ()
+                      (lsp)
+                      (set-indents 8 8 t)
+                      (editorconfig-apply)))
+        (prolog-mode . (lambda ()
                          (lsp)
                          (set-indents 8 8 t)
                          (editorconfig-apply))))
@@ -807,12 +761,12 @@
                                    (visual-line-mode 1)))
 
 ;; Line numbers
-(global-display-line-numbers-mode 't) ;; Needed because reasons
-
-;; Line numbers
+;; Load first: otherwise enabling the global mode below loads it and
+;; overwrites our `display-line-numbers--turn-on' with the built-in one.
+(require 'display-line-numbers)
 
 (defcustom display-line-numbers-exempt-modes
-  '(vterm-mode eshell-mode shell-mode term-mode ansi-term-mode
+  '(eshell-mode shell-mode term-mode ansi-term-mode
                treemacs-mode snake-mode tetris-mode solitaire-mode pong-mode
                image-mode pdf-view-mode ghostel-mode)
   "Major modes on which to disable line numbers."

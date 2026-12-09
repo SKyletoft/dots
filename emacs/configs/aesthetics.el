@@ -80,7 +80,6 @@
   (set-face-attribute 'variable-pitch nil :font "TeX Gyre Heros" :height 150))
 
 (use-package ligature
-  :load-path "path-to-ligature-repo"
   :config
   (ligature-set-ligatures 't '("www"))
   (ligature-set-ligatures 'eww-mode '("ff" "fi" "ffi"))
