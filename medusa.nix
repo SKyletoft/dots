@@ -125,7 +125,7 @@ in {
 			env = ''
 				--env=FAMILY=qwen4-35b-a3b             \
 				--env=MODEL=UD-IQ4_XS                  \
-				--env=DRAFTING=on                      \
+				--env=DRAFTING=auto                    \
 				--env=CONTEXT=256k                     \
 				--env=STRATA_SET=vram_reserve_mib=4096 \
 				--env=VISION=off                       \
