@@ -118,19 +118,19 @@ in {
 		#		--env=VISION=off                       \
 		#	'';
 		# };
-		# qwen4-strata = strata-service {
-		#	name = "qwen4";
-		#	port = 8080;
-		#	image = "ghcr.io/niko1221/strata:0.2.27-rocm-gfx110x";
-		#	env = ''
-		#		--env=FAMILY=qwen4-35b-a3b             \
-		#		--env=MODEL=Balanced                   \
-		#		--env=DRAFTING=dflash2                 \
-		#		--env=CONTEXT=256k                     \
-		#		--env=STRATA_SET=vram_reserve_mib=4096 \
-		#		--env=VISION=off                       \
-		#	'';
-		# };
+		qwen4-strata = strata-service {
+			name = "qwen4";
+			port = 8080;
+			image = "ghcr.io/niko1221/strata:0.2.29-rocm-gfx110x";
+			env = ''
+				--env=FAMILY=qwen4-35b-a3b             \
+				--env=MODEL=UD-IQ4_XS                  \
+				--env=DRAFTING=on                      \
+				--env=CONTEXT=256k                     \
+				--env=STRATA_SET=vram_reserve_mib=4096 \
+				--env=VISION=off                       \
+			'';
+		};
 	};
 
 	environment = {
