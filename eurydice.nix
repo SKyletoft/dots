@@ -26,6 +26,9 @@ let
 
 		${pkgs.git}/bin/git clone \
 			https://github.com/SKyletoft/samuel.kyletoft.se tmp1
+		cd tmp1
+		${pkgs.gnumake}/bin/make -j
+		cd ../..
 		${pkgs.git}/bin/git clone \
 			https://github.com/SKyletoft/valkompass_2022 tmp1-1
 		${pkgs.git}/bin/git clone \
