@@ -26,7 +26,7 @@
 (require 'slimish)
 (require 'language-specifics)
 (require 'language-checking)
-(require 'lsp-booster)
+;; (require 'lsp-booster)
 (require 'agent-shell-setup)
 
 ;; Would go in setup.el, but needs to be loaded last
