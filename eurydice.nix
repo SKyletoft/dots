@@ -27,7 +27,12 @@ let
 		${pkgs.git}/bin/git clone \
 			https://github.com/SKyletoft/samuel.kyletoft.se tmp1
 		cd tmp1
-		${pkgs.gnumake}/bin/make -j
+		${pkgs.pandoc}/bin/pandoc --standalone \
+			--from=markdown --to=html5 \
+			$(MD) \
+			--css=../dumb_writing/style.css \
+			--metadata pagetitle="$(TITLE)" \
+			--output=$@ < /dev/null
 		cd ../..
 		${pkgs.git}/bin/git clone \
 			https://github.com/SKyletoft/valkompass_2022 tmp1-1
