@@ -212,6 +212,10 @@
   (lang-with-lsp elixir-ts-mode-map)
   (lang-with-lsp prolog-mode-map)
 
+  (evil-define-key '(normal visual) markdown-ts-mode-map
+    (kbd "SPC a") 'ispell-word
+    (kbd "SPC A") 'ispell
+    (kbd "SPC i") (kbd "vipgq"))
   (evil-define-key '(normal visual) markdown-mode-map
     (kbd "SPC a") 'ispell-word
     (kbd "SPC A") 'ispell
