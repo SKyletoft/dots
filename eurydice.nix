@@ -128,8 +128,8 @@ in {
 				in [
 					("*/05 * * * * pingu ${update-keys'} The1Penguin")
 
-					# ("*/05 * * * * root ${update-website}/bin/update-website")
-					# ("* * * * *    root ${update-status}/bin/update-status")
+					("*/05 * * * * root ${update-website}/bin/update-website")
+					("* * * * *    root ${update-status}/bin/update-status")
 					("5 4 * * *    root systemctl reload-or-restart jellyfin.service")
 				];
 		};
