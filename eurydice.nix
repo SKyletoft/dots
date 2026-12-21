@@ -24,78 +24,26 @@ let
 	update-website = pkgs.writeShellScriptBin "update-website" ''
 		set -euo pipefail
 		cd /var/www
-		rm -rf tmp*
-		trap 'rm -rf /var/www/tmp*' EXIT
+		trap 'rm -rf /var/www/.tmp-* /var/www/tmp*' EXIT
 
-		${pkgs.git}/bin/git clone \
-			https://github.com/SKyletoft/samuel.kyletoft.se tmp1
-		(
-			cd tmp1
+		nix_build_site() {
+			site="$1"; shift
+			rm -rf "/var/www/.tmp-$site"
 			${pkgs.nix}/bin/nix build \
 				--extra-experimental-features 'nix-command flakes' \
-				--out-link result \
-				.
-		)
+				--out-link "/var/www/.tmp-$site" \
+				"$@"
+			rm -rf "/var/www/$site"
+			mv -T "/var/www/.tmp-$site" "/var/www/$site"
+		}
 
-		${pkgs.git}/bin/git clone \
-			https://github.com/SKyletoft/valkompass_2022 tmp1-1
-		${pkgs.git}/bin/git clone \
-			https://github.com/SKyletoft/cv tmp0
-		(
-			cd tmp0
-			${pkgs.tectonic}/bin/tectonic en.tex
-			${pkgs.tectonic}/bin/tectonic sv.tex
-		)
-
-		rm -rf samuel.kyletoft.se
-		mkdir -p samuel.kyletoft.se
-		cp -rL tmp1/result/. samuel.kyletoft.se/
-		cp tmp0/en.pdf samuel.kyletoft.se/cv/en/CV.pdf
-		cp tmp0/sv.pdf samuel.kyletoft.se/cv/sv/CV.pdf
-		cp -r tmp1-1 samuel.kyletoft.se/valkompass
-		rm -rf \
-			samuel.kyletoft.se/valkompass/.git \
-			samuel.kyletoft.se/valkompass/.gitignore \
-			samuel.kyletoft.se/valkompass/LICENSE
-
-		sleep 15s
-
-		${pkgs.git}/bin/git clone \
-			https://github.com/SKyletoft/u3836.se tmp2
-		rm -rf \
-			tmp2/.git \
-			tmp2/.gitignore \
-			tmp2/LICENSE \
-			u3836.se
-		mv tmp2 u3836.se
-
-		sleep 15s
-
-		${pkgs.git}/bin/git clone \
-			https://github.com/liamjardine/liamjardine.github.io tmp3
-		rm -rf \
-			tmp3/.git \
-			liamjardine.se
-		mv tmp3 liamjardine.se
-
-		sleep 15s
-
-		${pkgs.git}/bin/git clone \
-			https://github.com/SKyletoft/secure-passwords tmp4
-		rm -rf \
-			tmp4/.git \
-			tmp4/LICENSE \
-			secure-passwords
-		mv tmp4 secure-passwords
-
-		sleep 15s
-
-		${pkgs.git}/bin/git clone \
-			https://github.com/SKyletoft/nuschka tmp5
-		rm -rf \
-			tmp5/.git \
-			nuschka.u3836.se
-		mv tmp5 nuschka.u3836.se
+		nix_build_site samuel.kyletoft.se github:SKyletoft/samuel.kyletoft.se \
+			--override-input cv github:SKyletoft/cv \
+			--override-input valkompass github:SKyletoft/valkompass_2022
+		nix_build_site u3836.se github:SKyletoft/u3836.se
+		nix_build_site secure-passwords github:SKyletoft/secure-passwords
+		nix_build_site nuschka.u3836.se github:SKyletoft/nuschka
+		nix_build_site cflisp.kyletoft.se github:SKyletoft/cflisp
 	'';
 	encora-jellyfin = pkgs.stdenv.mkDerivation {
 		name = "jellyfin-plugin-encora";
@@ -228,15 +176,6 @@ in {
 				"www.marie.kyletoft.se" = {
 					enableACME = true;
 					globalRedirect = "marie.kyletoft.se";
-				};
-				"www.liamjardine.se" = {
-					forceSSL = true;
-					enableACME = true;
-					root = "/var/www/liamjardine.se";
-				};
-				"liamjardine.se" = {
-					enableACME = true;
-					globalRedirect = "www.liamjardine.se";
 				};
 				"dhack.u3836.se" = {
 					forceSSL = true;
