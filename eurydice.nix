@@ -37,13 +37,13 @@ let
 			mv -T "/var/www/.tmp-$site" "/var/www/$site"
 		}
 
-		nix_build_site samuel.kyletoft.se github:SKyletoft/samuel.kyletoft.se \
-			--override-input cv github:SKyletoft/cv \
-			--override-input valkompass github:SKyletoft/valkompass_2022
-		nix_build_site u3836.se github:SKyletoft/u3836.se
-		nix_build_site secure-passwords github:SKyletoft/secure-passwords
-		nix_build_site nuschka.u3836.se github:SKyletoft/nuschka
-		nix_build_site cflisp.kyletoft.se github:SKyletoft/cflisp
+		nix_build_site samuel.kyletoft.se github:SKyletoft/samuel.kyletoft.se/master \
+			--override-input cv github:SKyletoft/cv/master \
+			--override-input valkompass github:SKyletoft/valkompass_2022/master
+		nix_build_site u3836.se github:SKyletoft/u3836.se/master
+		nix_build_site secure-passwords github:SKyletoft/secure-passwords/master
+		nix_build_site nuschka.u3836.se github:SKyletoft/nuschka/master
+		nix_build_site cflisp.kyletoft.se github:SKyletoft/cflisp/master
 	'';
 	encora-jellyfin = pkgs.stdenv.mkDerivation {
 		name = "jellyfin-plugin-encora";
