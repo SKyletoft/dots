@@ -113,16 +113,16 @@
 
 (add-hook 'compilation-filter-hook 'ansi-color-compilation-filter)
 
-(add-hook 'markdown-mode-hook
-          (lambda ()
-            (set-indents 16 16 't)
-            ;; (olivetti-mode)
-            (editorconfig-apply)
-            (setq-local compile-command (concat "mdpdf "
-                                                (buffer-file-name)
-                                                " "
-                                                (file-name-sans-extension (buffer-file-name))
-                                                ".pdf"))))
+(use-package emacs
+  :hook (markdown-ts-mode . (lambda ()
+                              (set-indents 16 16 't)
+                              (editorconfig-apply)
+                              (visual-line-mode)
+                              (setq-local compile-command (concat "mdpdf "
+                                                                  (buffer-file-name)
+                                                                  " "
+                                                                  (file-name-sans-extension (buffer-file-name))
+                                                                  ".pdf")))))
 
 (defun haskell-hook-fn ()
   (add-hook 'before-save-hook 'not-eq-fix 90 't)
