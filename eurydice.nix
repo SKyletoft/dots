@@ -22,39 +22,41 @@ let
 		echo "<script> setTimeout(() => { window.location.reload(true); }, 60000); </script>" >> /var/www/status/index.html
 	'';
 	update-website = pkgs.writeShellScriptBin "update-website" ''
+		set -euo pipefail
 		cd /var/www
+		rm -rf tmp*
+		trap 'rm -rf /var/www/tmp*' EXIT
 
 		${pkgs.git}/bin/git clone \
 			https://github.com/SKyletoft/samuel.kyletoft.se tmp1
-		cd tmp1
-		${pkgs.pandoc}/bin/pandoc --standalone \
-			--from=markdown --to=html5 \
-			$(MD) \
-			--css=../dumb_writing/style.css \
-			--metadata pagetitle="$(TITLE)" \
-			--output=$@ < /dev/null
-		cd ../..
+		(
+			cd tmp1
+			${pkgs.nix}/bin/nix build \
+				--extra-experimental-features 'nix-command flakes' \
+				--out-link result \
+				.
+		)
+
 		${pkgs.git}/bin/git clone \
 			https://github.com/SKyletoft/valkompass_2022 tmp1-1
 		${pkgs.git}/bin/git clone \
 			https://github.com/SKyletoft/cv tmp0
-		cd tmp0
-		${pkgs.tectonic}/bin/tectonic en.tex
-		${pkgs.tectonic}/bin/tectonic sv.tex
-		mv en.pdf ../tmp1/cv/en/CV.pdf
-		mv sv.pdf ../tmp1/cv/sv/CV.pdf
-		cd ..
+		(
+			cd tmp0
+			${pkgs.tectonic}/bin/tectonic en.tex
+			${pkgs.tectonic}/bin/tectonic sv.tex
+		)
+
+		rm -rf samuel.kyletoft.se
+		mkdir -p samuel.kyletoft.se
+		cp -rL tmp1/result/. samuel.kyletoft.se/
+		cp tmp0/en.pdf samuel.kyletoft.se/cv/en/CV.pdf
+		cp tmp0/sv.pdf samuel.kyletoft.se/cv/sv/CV.pdf
+		cp -r tmp1-1 samuel.kyletoft.se/valkompass
 		rm -rf \
-			tmp0 \
-			tmp1/.git \
-			tmp1/.gitignore \
-			tmp1/LICENSE \
-			tmp1-1/.git \
-			tmp1-1/.gitignore \
-			tmp1-1/LICENSE \
-			samuel.kyletoft.se
-		mv tmp1-1 tmp1/valkompass
-		mv tmp1 samuel.kyletoft.se
+			samuel.kyletoft.se/valkompass/.git \
+			samuel.kyletoft.se/valkompass/.gitignore \
+			samuel.kyletoft.se/valkompass/LICENSE
 
 		sleep 15s
 
@@ -81,7 +83,7 @@ let
 		${pkgs.git}/bin/git clone \
 			https://github.com/SKyletoft/secure-passwords tmp4
 		rm -rf \
-			tmp4/.git
+			tmp4/.git \
 			tmp4/LICENSE \
 			secure-passwords
 		mv tmp4 secure-passwords
@@ -94,8 +96,6 @@ let
 			tmp5/.git \
 			nuschka.u3836.se
 		mv tmp5 nuschka.u3836.se
-
-		rm -rf tmp*
 	'';
 	encora-jellyfin = pkgs.stdenv.mkDerivation {
 		name = "jellyfin-plugin-encora";
