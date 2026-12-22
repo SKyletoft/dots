@@ -135,7 +135,7 @@ in {
 				];
 		};
 		nix-serve = {
-			enable = true;
+			enable = false;
 			secretKeyFile = "/var/cache-priv-key.pem";
 			bindAddress = "127.0.0.1";
 			port = 5000;
