@@ -176,10 +176,11 @@ in {
 					name  = "Samuel Kyletoft";
 					email = "samuel@kyletoft.se";
 				};
-				core.editor    = "emacsclient -r";
-				pull.ff        = "only";
-				github.user    = "SKyletoft";
-				safe.directory = "/etc/nixos/dots";
+				core.editor          = "emacsclient -r";
+				pull.ff              = "only";
+				github.user          = "SKyletoft";
+				safe.directory       = "/etc/nixos/dots";
+				push.autoSetupRemote = true;
 			};
 		};
 
