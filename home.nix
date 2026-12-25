@@ -116,6 +116,7 @@ in {
 			opencode
 			rtk
 			inputs.maki.packages.${system}.default
+			claude-code
 			pinta
 			gimp
 
