@@ -29,6 +29,7 @@ let strata-service = {name, image, env, port ? 8080}: {
 					--volume=/var/cache/${name}-strata/models:/data/Strata-data/models \
 					--volume=/var/cache/${name}-strata/packs:/data/Strata-data/packs   \
 					--volume=/var/cache/${name}-strata/mtp:/data/Strata-data/mtp       \
+					--volume=/var/cache/${name}-strata-state:/data/state               \
 					--env=API_KEY=none                                                 \
 					--env=PORT=${toString port}                                        \
 					${env} ${image}                                                    \
