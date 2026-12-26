@@ -123,7 +123,7 @@ in {
 			image = "ghcr.io/niko1221/strata:0.2.44-rocm-gfx110x";
 			env = ''
 				--env=FAMILY=qwen4-35b-a3b             \
-				--env=MODEL=UD-Q5_K_XL                 \
+				--env=MODEL=GSQ-RCO-IQ3_S              \
 				--env=DRAFTING=auto                    \
 				--env=CONTEXT=256k                     \
 				--env=STRATA_SET=vram_reserve_mib=4096 \
