@@ -26,9 +26,7 @@ let strata-service = {name, image, env, port ? 8080}: {
 					--ulimit=memlock=-1:-1                                             \
 					--shm-size=2g                                                      \
 					--stop-timeout=120                                                 \
-					--volume=/var/cache/${name}-strata/models:/data/Strata-data/models \
-					--volume=/var/cache/${name}-strata/packs:/data/Strata-data/packs   \
-					--volume=/var/cache/${name}-strata/mtp:/data/Strata-data/mtp       \
+					--volume=/var/cache/${name}-strata-data:/data/Strata-data          \
 					--volume=/var/cache/${name}-strata-state:/data/state               \
 					--env=API_KEY=none                                                 \
 					--env=PORT=${toString port}                                        \
