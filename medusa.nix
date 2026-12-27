@@ -117,25 +117,12 @@ in {
 		#		--env=VISION=off                       \
 		#	'';
 		# };
-		# qwen4-strata = strata-service {
-		#	name = "qwen4";
-		#	port = 8080;
-		#	image = "ghcr.io/niko1221/strata:0.2.44-rocm-gfx110x";
-		#	env = ''
-		#		--env=FAMILY=qwen4-35b-a3b             \
-		#		--env=MODEL=GSQ-RCO-IQ3_S              \
-		#		--env=DRAFTING=auto                    \
-		#		--env=CONTEXT=256k                     \
-		#		--env=STRATA_SET=vram_reserve_mib=4096 \
-		#		--env=VISION=off                       \
-		#	'';
-		# };
-		glimmer-strata = strata-service {
-			name = "glimmer";
+		qwen4-strata = strata-service {
+			name = "qwen4";
 			port = 8080;
 			image = "ghcr.io/niko1221/strata:0.2.44-rocm-gfx110x";
 			env = ''
-				--env=FAMILY=glimmer                   \
+				--env=FAMILY=qwen4-35b-a3b             \
 				--env=MODEL=GSQ-RCO-IQ3_S              \
 				--env=DRAFTING=auto                    \
 				--env=CONTEXT=256k                     \
@@ -143,6 +130,19 @@ in {
 				--env=VISION=off                       \
 			'';
 		};
+		# glimmer-strata = strata-service {
+		#	name = "glimmer";
+		#	port = 8080;
+		#	image = "ghcr.io/niko1221/strata:0.2.44-rocm-gfx110x";
+		#	env = ''
+		#		--env=FAMILY=glimmer                   \
+		#		--env=MODEL=GSQ-RCO-IQ3_S              \
+		#		--env=DRAFTING=auto                    \
+		#		--env=CONTEXT=256k                     \
+		#		--env='STRATA_SET=parallel=3 kv=q8_0'  \
+		#		--env=VISION=off                       \
+		#	'';
+		# };
 	};
 
 	environment = {
