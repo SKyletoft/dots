@@ -8,6 +8,11 @@
 	};
 
 	boot.kernelParams = [ "i915.force_probe=46a6" ];
+	boot.resumeDevice = "/dev/disk/by-uuid/d7d7311b-b2d6-42fe-9997-1689f2d50abc";
+
+	systemd.sleep.settings.Sleep = {
+		HibernateDelaySec = "5min";
+	};
 
 	hardware = {
 		graphics = {
@@ -35,15 +40,19 @@
 		power-profiles-daemon.enable = false;
 		tlp = {
 			settings = {
-				RUNTIME_PM_ON_AC="auto";
-				RUNTIME_PM_ON_BAT="auto";
-				CPU_ENGERY_PERF_POLICY_ON_AC="balance_power";
-				CPU_ENGERY_PERF_POLICY_ON_BAT="power";
-				WIFI_PWR_ON_AC="on";
-				WIFI_PWR_ON_BAT="on";
+				TLP_PROFILE_AC = "SAV";
+				TLP_PROFILE_BAT = "SAV";
+				PLATFORM_PROFILE_ON_SAV = "low-power";
+				CPU_ENERGY_PERF_POLICY_ON_SAV = "power";
+				CPU_BOOST_ON_SAV = 0;
+				CPU_HWP_DYN_BOOST_ON_SAV = 0;
+				CPU_SCALING_GOVERNOR_ON_SAV = "powersave";
+				RUNTIME_PM_ON_AC = "auto";
+				RUNTIME_PM_ON_BAT = "auto";
+				WIFI_PWR_ON_AC = "on";
+				WIFI_PWR_ON_BAT = "on";
 			};
 		};
-		thermald.enable = true;
 		printing.enable = true;
 		logind.settings.Login = {
 			HandleLidSwitch = "suspend-then-hibernate";
