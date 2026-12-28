@@ -7,9 +7,10 @@
 		};
 		nixGL.url = "github:nix-community/nixGL";
 		wm.url = "path:../packages/wm";
+		filnix.url = "github:mbrock/filnix";
 	};
 
-	outputs = { self, nixpkgs, nixos-hardware, nixGL, wm }@args: {
+	outputs = { self, nixpkgs, nixos-hardware, nixGL, wm, filnix }@args: {
 		nixosConfigurations = {
 
 			medusa = nixpkgs.lib.nixosSystem rec {
@@ -64,6 +65,9 @@
 
 			eurydice = nixpkgs.lib.nixosSystem {
 				system = "aarch64-linux";
+				specialArgs = {
+					filcPkgs = filnix.legacyPackages.aarch64-linux.pkgsFilc;
+				};
 				modules = [
 					../eurydice.nix
 					../common-server.nix

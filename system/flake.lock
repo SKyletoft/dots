@@ -1,5 +1,41 @@
 {
   "nodes": {
+    "filnix": {
+      "inputs": {
+        "finix": "finix",
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1798482506,
+        "narHash": "sha256-4CnmVW3yEjFoAf84fQQ/KBb0gK0+4YNcYKNfLoppAAw=",
+        "owner": "mbrock",
+        "repo": "filnix",
+        "rev": "7575d32b51828e59f97c51b22afaba76618efb09",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mbrock",
+        "repo": "filnix",
+        "type": "github"
+      }
+    },
+    "finix": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791396781,
+        "narHash": "sha256-ftxhTlFuBHQcXhztoiVQSkQ1aW3j28sZNSosINkZBXk=",
+        "owner": "finix-community",
+        "repo": "finix",
+        "rev": "9fafdc3f091e963585a0dd4df028d58c2d66d815",
+        "type": "github"
+      },
+      "original": {
+        "owner": "finix-community",
+        "repo": "finix",
+        "rev": "9fafdc3f091e963585a0dd4df028d58c2d66d815",
+        "type": "github"
+      }
+    },
     "flake-utils": {
       "inputs": {
         "systems": "systems"
@@ -39,7 +75,7 @@
     "nixGL": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs_2"
       },
       "locked": {
         "lastModified": 1793798159,
@@ -76,6 +112,23 @@
       }
     },
     "nixpkgs": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796600354,
+        "narHash": "sha256-BI6dUzVKGVh2H8i1E/A7T9i4RUqwiFIUOPkuyIskrBw=",
+        "owner": "lessrest",
+        "repo": "filnixpkgs",
+        "rev": "e63b0a23269986c74f22d6833d633a8bd70db9de",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lessrest",
+        "repo": "filnixpkgs",
+        "rev": "e63b0a23269986c74f22d6833d633a8bd70db9de",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
       "locked": {
         "lastModified": 1746378225,
         "narHash": "sha256-OeRSuL8PUjIfL3Q0fTbNJD/fmv1R+K2JAOqWJd3Oceg=",
@@ -90,7 +143,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_2": {
+    "nixpkgs_3": {
       "locked": {
         "lastModified": 1795911899,
         "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
@@ -108,9 +161,10 @@
     },
     "root": {
       "inputs": {
+        "filnix": "filnix",
         "nixGL": "nixGL",
         "nixos-hardware": "nixos-hardware",
-        "nixpkgs": "nixpkgs_2",
+        "nixpkgs": "nixpkgs_3",
         "wm": "wm"
       }
     },
