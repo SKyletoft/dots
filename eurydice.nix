@@ -46,24 +46,6 @@ let
 		nix_build_site nuschka.u3836.se github:SKyletoft/nuschka
 		nix_build_site cflisp.kyletoft.se github:SKyletoft/cflisp
 	'';
-	encora-jellyfin = pkgs.stdenv.mkDerivation {
-		name = "jellyfin-plugin-encora";
-		src = pkgs.fetchurl {
-			url = "https://github.com/pekempy/Jellyfin.Plugin.Encora/releases/download/1.0.0.1/Jellyfin.Plugin.Encora.zip";
-			sha256 = "sha256-XjNfrdlck9dmcT0QJGKlraodmt2OMbCQaPf3DAhc7jc=";
-		};
-		buildInputs = [ pkgs.unzip ];
-		phases = [ "unpackPhase" "installPhase" ];
-		unpackPhase = ''
-			mkdir source
-			cd source
-			unzip $src
-		'';
-		installPhase = ''
-			mkdir -p $out
-			cp -r ./* $out/
-		'';
-	};
 in {
 	boot = {
 		supportedFilesystems.sshfs = true;
@@ -78,11 +60,6 @@ in {
 			fsType = "ext4";
 			options = [ "noatime" ];
 		};
-		# "/mnt/boots" = {
-		#	device = "/dev/disk/by-uuid/eb633d00-a82d-42bd-a370-38d90a9475d1";
-		#	fsType = "ext4";
-		#	options = [ "defaults" ];
-		# };
 		"/mnt/hekate" = {
 			device = "u3836@192.168.0.203:/";
 			fsType = "sshfs";
