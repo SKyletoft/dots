@@ -1,8 +1,8 @@
 { config, pkgs, lib, filcPkgs, ... }:
 
 let
-	filcOpenssh = filcPkgs.openssh.override { withPAM = false; withLinuxMemlock = false; };
-	filcDoas = filcPkgs.doas.override { withPAM = false; };
+	# filcOpenssh = filcPkgs.openssh.override { withPAM = false; withLinuxMemlock = false; };
+	# filcDoas = filcPkgs.doas.override { withPAM = false; };
 
 	update-keys = pkgs.callPackage ./packages/update-keys.nix {};
 	update-motd = pkgs.writeShellScriptBin "update-motd" ''
@@ -263,10 +263,10 @@ in {
 		defaults.email = "samuel+acme@kyletoft.se";
 	};
 
-	services.openssh.package = filcOpenssh;
+	# services.openssh.package = filcOpenssh;
 	services.openssh.settings.UsePAM = false;
 	services.openssh.settings.KbdInteractiveAuthentication = false;
-	security.doas.package = filcDoas;
+	# security.doas.package = filcDoas;
 
 	system.stateVersion = "21.11";
 }
