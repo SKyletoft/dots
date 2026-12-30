@@ -39,6 +39,7 @@
 	services = {
 		power-profiles-daemon.enable = false;
 		tlp = {
+			pd.enable = true;
 			settings = {
 				TLP_PROFILE_AC = "SAV";
 				TLP_PROFILE_BAT = "SAV";
