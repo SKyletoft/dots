@@ -146,7 +146,6 @@ in {
 			eden
 			dolphin-emu
 			citraPkgs.yuzu
-			fragments
 			heroic
 			mangohud
 			ruffle
