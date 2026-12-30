@@ -1,4 +1,4 @@
-{ config, pkgs, lib, filcPkgs, ... }:
+{ config, pkgs, lib, filcPkgs, formalTwitter, ... }:
 
 let
 	update-keys = pkgs.callPackage ./packages/update-keys.nix {};
@@ -93,6 +93,20 @@ in {
 
 	hardware.graphics.enable = true;
 	services.pulseaudio.enable = true;
+
+	systemd.services.formal-twitter = {
+		description = "Formal Twitter";
+		wantedBy = [ "multi-user.target" ];
+		after = [ "network.target" ];
+		serviceConfig = {
+			ExecStart = "${formalTwitter}/bin/formal-twitter --db /var/lib/formal-twitter/twitter.db --port 8123";
+			DynamicUser = true;
+			StateDirectory = "formal-twitter";
+			WorkingDirectory = "/var/lib/formal-twitter";
+			Restart = "always";
+			RestartSec = 5;
+		};
+	};
 
 	services = {
 		jellyfin = {
@@ -219,6 +233,17 @@ in {
 					addSSL = true;
 					enableACME = true;
 					locations."/".proxyPass = "http://127.0.0.1:8080";
+				};
+				"ft.u3836.se" = {
+					forceSSL = true;
+					enableACME = true;
+					root = "${formalTwitter}/frontend/modern";
+					locations."/classic/" = {
+						alias = "${formalTwitter}/frontend/classic/";
+					};
+					locations."/api/" = {
+						proxyPass = "http://127.0.0.1:8123";
+					};
 				};
 			};
 		};

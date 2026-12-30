@@ -8,9 +8,13 @@
 		nixGL.url = "github:nix-community/nixGL";
 		wm.url = "path:../packages/wm";
 		filnix.url = "github:mbrock/filnix";
+		formal-twitter = {
+			url = "github:SKyletoft/formal-twitter/qwen-4-35b-loop1";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
 	};
 
-	outputs = { self, nixpkgs, nixos-hardware, nixGL, wm, filnix }@args: {
+	outputs = { self, nixpkgs, nixos-hardware, nixGL, wm, filnix, formal-twitter }@args: {
 		nixosConfigurations = {
 
 			medusa = nixpkgs.lib.nixosSystem rec {
@@ -67,6 +71,7 @@
 				system = "aarch64-linux";
 				specialArgs = {
 					filcPkgs = filnix.legacyPackages.aarch64-linux.pkgsFilc;
+					formalTwitter = formal-twitter.packages.aarch64-linux.default;
 				};
 				modules = [
 					../eurydice.nix
