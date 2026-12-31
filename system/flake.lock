@@ -1,5 +1,20 @@
 {
   "nodes": {
+    "crane": {
+      "locked": {
+        "lastModified": 1798606803,
+        "narHash": "sha256-r7jU7z5o2wDXeO22PmBfFRp/z1HHUij20sVSKat+RNI=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "4686550ff7a79ed02bde8837276354f25a9a88fd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "filnix": {
       "inputs": {
         "finix": "finix",
@@ -92,17 +107,18 @@
     },
     "formal-twitter": {
       "inputs": {
+        "crane": "crane",
         "flake-utils": "flake-utils",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1798664507,
-        "narHash": "sha256-Nuhn1sj/VJEtJ5t/LvlLSbuYsZf6ngX8s+AG+vWktK4=",
+        "lastModified": 1798676231,
+        "narHash": "sha256-pHrIkoBWnBBc7o8Xt1T8asZ0Iqq95Glkwj/aTwLNfX0=",
         "owner": "SKyletoft",
         "repo": "formal-twitter",
-        "rev": "5595a2811108072c6f1b6c611f2d7d6611af5501",
+        "rev": "a5fe99fd0a2b9c067e51f9bee2c0804dcfc9add5",
         "type": "github"
       },
       "original": {
