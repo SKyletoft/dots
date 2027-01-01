@@ -247,14 +247,6 @@ in {
 				};
 			};
 		};
-		github-runners = {
-			runner1 = {
-				enable = false;
-				name = "runner1";
-				tokenFile = "/etc/nixos/secret/thesis-runner-token";
-				url = "https://github.com/SKyletoft/masters-thesis";
-			};
-		};
 		openssh = {
 			package = filcPkgs.openssh.override {
 				withPAM = false;
