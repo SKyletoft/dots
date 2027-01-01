@@ -30,7 +30,7 @@
 (require 'agent-shell-setup)
 
 ;; Would go in setup.el, but needs to be loaded last
-(if (string-equal (system-name) "medusa")
+(if (string-equal (my/layout) "medusa")
     (progn
       (require 'colemak)
       (colemak-keymap)

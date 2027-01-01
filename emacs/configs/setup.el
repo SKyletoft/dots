@@ -4,9 +4,15 @@
 
 ;; Functions
 
+(defun my/layout ()
+  "Return $LAYOUT if set, otherwise `system-name'.
+Lets you load another machine's config with e.g. LAYOUT=medusa emacs."
+  (let ((layout (getenv "LAYOUT")))
+    (if (and layout (not (string-empty-p layout))) layout (system-name))))
+
 (defun scale-for-medea (value)
   "Scale VALUE by 2 on hosts other than medusa."
-  (if (string-equal (system-name) "medusa") value (* 2 value)))
+  (if (string-equal (my/layout) "medusa") value (* 2 value)))
 
 (defun my/nuke-all-buffers ()
   "Kill all buffers, then restore a single window."
