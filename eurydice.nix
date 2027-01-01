@@ -255,16 +255,13 @@ in {
 				url = "https://github.com/SKyletoft/masters-thesis";
 			};
 		};
-		# openssh = {
-		#	package = filcPkgs.openssh.override {
-		#		withPAM = false;
-		#		withLinuxMemlock = false;
-		#	};
-		#	settings = {
-		#		UsePAM = false;
-		#		KbdInteractiveAuthentication = false;
-		#	};
-		# };
+		openssh = {
+			package = filcPkgs.openssh.override {
+				withPAM = false;
+				withLinuxMemlock = false;
+			};
+			settings.KbdInteractiveAuthentication = false;
+		};
 	};
 
 	security = {
@@ -272,9 +269,9 @@ in {
 			acceptTerms = true;
 			defaults.email = "samuel+acme@kyletoft.se";
 		};
-		# doas.package = filcPkgs.doas.override {
-		#	withPAM = false;
-		# };
+		doas.package = filcPkgs.doas.override {
+			withPAM = false;
+		};
 	};
 
 	system.stateVersion = "21.11";
