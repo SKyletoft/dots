@@ -120,7 +120,7 @@ in {
 		qwen4-strata = strata-service {
 			name = "qwen4";
 			port = 8080;
-			image = "ghcr.io/niko1221/strata:0.2.44-rocm-gfx110x";
+			image = "ghcr.io/niko1221/strata:0.2.49-rocm-gfx110x";
 			env = ''
 				--env=FAMILY=qwen4-35b-a3b             \
 				--env=MODEL=GSQ-RCO-IQ3_S              \
