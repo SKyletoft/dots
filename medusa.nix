@@ -103,46 +103,18 @@ in {
 
 	services.xserver.videoDrivers = [ "amdgpu" ];
 
-	systemd.services = {
-		# inkling-2-mini-strata = strata-service {
-		#	name = "inkling-2-mini";
-		#	port = 8081;
-		#	image = "ghcr.io/niko1221/strata:0.2.24-rocm-gfx110x";
-		#	env = ''
-		#		--env=FAMILY=inkling-2-mini            \
-		#		--env=MODEL=SQ-20                      \
-		#		--env=DRAFTING=dflash2                 \
-		#		--env=CONTEXT=256k                     \
-		#		--env=STRATA_SET=vram_reserve_mib=4096 \
-		#		--env=VISION=off                       \
-		#	'';
-		# };
-		qwen4-strata = strata-service {
-			name = "qwen4";
-			port = 8080;
-			image = "ghcr.io/niko1221/strata:0.2.49-rocm-gfx110x";
-			env = ''
-				--env=FAMILY=qwen4-35b-a3b             \
-				--env=MODEL=GSQ-RCO-IQ3_S              \
-				--env=DRAFTING=auto                    \
-				--env=CONTEXT=256k                     \
-				--env=STRATA_SET=vram_reserve_mib=4096 \
-				--env=VISION=off                       \
-			'';
-		};
-		# glimmer-strata = strata-service {
-		#	name = "glimmer";
-		#	port = 8080;
-		#	image = "ghcr.io/niko1221/strata:0.2.44-rocm-gfx110x";
-		#	env = ''
-		#		--env=FAMILY=glimmer                   \
-		#		--env=MODEL=GSQ-RCO-IQ3_S              \
-		#		--env=DRAFTING=auto                    \
-		#		--env=CONTEXT=256k                     \
-		#		--env='STRATA_SET=parallel=3 kv=q8_0'  \
-		#		--env=VISION=off                       \
-		#	'';
-		# };
+	systemd.services.qwen4-strata = strata-service {
+		name = "qwen4";
+		port = 8080;
+		image = "ghcr.io/niko1221/strata:0.2.49-rocm-gfx110x";
+		env = ''
+			--env=FAMILY=qwen4-35b-a3b             \
+			--env=MODEL=GSQ-RCO-IQ3_S              \
+			--env=DRAFTING=auto                    \
+			--env=CONTEXT=256k                     \
+			--env=STRATA_SET=vram_reserve_mib=4096 \
+			--env=VISION=off                       \
+		'';
 	};
 
 	environment = {
