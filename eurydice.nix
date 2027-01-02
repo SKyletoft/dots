@@ -1,4 +1,4 @@
-{ config, pkgs, lib, filcPkgs, formalTwitter, ... }:
+{ config, pkgs, lib, filcPkgs, ... }:
 
 let
 	update-keys = pkgs.callPackage ./packages/update-keys.nix {};
@@ -45,6 +45,16 @@ let
 		nix_build_site secure-passwords github:SKyletoft/secure-passwords
 		nix_build_site nuschka.u3836.se github:SKyletoft/nuschka
 		nix_build_site cflisp.kyletoft.se github:SKyletoft/cflisp
+
+		old="$(readlink -f /var/www/formal-twitter || true)"
+		${pkgs.nix}/bin/nix build \
+			--extra-experimental-features 'nix-command flakes' \
+			--refresh \
+			--out-link /var/www/formal-twitter \
+			github:SKyletoft/formal-twitter/qwen-4-35b-loop2
+		if [ "$old" != "$(readlink -f /var/www/formal-twitter)" ]; then
+			${pkgs.systemd}/bin/systemctl restart formal-twitter.service
+		fi
 	'';
 in {
 	boot = {
@@ -98,8 +108,15 @@ in {
 		description = "Formal Twitter";
 		wantedBy = [ "multi-user.target" ];
 		after = [ "network.target" ];
+		unitConfig.ConditionPathExists = "/var/www/formal-twitter/bin/formal-twitter";
 		serviceConfig = {
-			ExecStart = "${formalTwitter}/bin/formal-twitter --db /var/lib/formal-twitter/twitter.db --port 8123";
+			ExecStart = "/var/www/formal-twitter/bin/formal-twitter --db /var/lib/formal-twitter/twitter.db --port 8123 --frontend /var/www/formal-twitter/frontend";
+			ExecStopPost = pkgs.writeShellScript "formal-twitter-reset-db" ''
+				if [ "$SERVICE_RESULT" = exit-code ] && [ "$EXIT_STATUS" -lt 200 ]; then
+					echo "Exited with $EXIT_STATUS, deleting the database"
+					${pkgs.coreutils}/bin/rm -f /var/lib/formal-twitter/twitter.db{,-wal,-shm,-journal}
+				fi
+			'';
 			DynamicUser = true;
 			StateDirectory = "formal-twitter";
 			WorkingDirectory = "/var/lib/formal-twitter";
@@ -241,13 +258,7 @@ in {
 				"ft.u3836.se" = {
 					forceSSL = true;
 					enableACME = true;
-					root = "${formalTwitter}/frontend/modern";
-					locations."/classic/" = {
-						alias = "${formalTwitter}/frontend/classic/";
-					};
-					locations."/api/" = {
-						proxyPass = "http://127.0.0.1:8123";
-					};
+					locations."/".proxyPass = "http://127.0.0.1:8123";
 				};
 			};
 		};
