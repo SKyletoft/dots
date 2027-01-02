@@ -138,6 +138,10 @@ in {
 			recommendedGzipSettings = true;
 			recommendedOptimisation = true;
 			statusPage = true;
+			commonHttpConfig = ''
+				charset utf-8;
+				charset_types text/markdown text/plain text/xml text/css text/javascript application/javascript application/rss+xml;
+			'';
 			virtualHosts = {
 				"kyletoft.se" = {
 					forceSSL = true;
