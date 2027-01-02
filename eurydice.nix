@@ -110,7 +110,7 @@ in {
 		after = [ "network.target" ];
 		unitConfig.ConditionPathExists = "/var/www/formal-twitter/bin/formal-twitter";
 		serviceConfig = {
-			ExecStart = "/var/www/formal-twitter/bin/formal-twitter --db /var/lib/formal-twitter/twitter.db --port 8123 --frontend /var/www/formal-twitter/frontend";
+			ExecStart = "/var/www/formal-twitter/bin/formal-twitter --db /var/lib/formal-twitter/twitter.db --port 8123 --frontend /var/www/formal-twitter/frontend/modern";
 			ExecStopPost = pkgs.writeShellScript "formal-twitter-reset-db" ''
 				if [ "$SERVICE_RESULT" = exit-code ] && [ "$EXIT_STATUS" -lt 200 ]; then
 					echo "Exited with $EXIT_STATUS, deleting the database"
